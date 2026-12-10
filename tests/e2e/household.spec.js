@@ -74,6 +74,7 @@ test('WEB-04: foto legible pasa por Tesseract y permite revisar el detalle', asy
   await page.locator('#receipt-photo').setInputFiles(require('path').join(__dirname, '../fixtures/ticket-sintetico.png'));
   await expect(page.locator('#receipt-preview')).toBeVisible();
   await page.locator('#receipt-scan').click();
+  await expect(page.locator('#receipt-status')).toHaveText('Procesando ticket…');
   await expect(page.locator('#receipt-review')).toBeVisible({timeout:60000});
   await expect(page.locator('#receipt-lines tr')).toHaveCount(2);
   await expect(page.locator('#receipt-total')).toHaveValue('2700');
@@ -168,6 +169,7 @@ test('WEB-09: cargar ticket abre el selector y seleccionar la foto inicia su lec
   await page.locator('#receipt-scan').click();
   const chooser = await chooserPromise;
   await chooser.setFiles(require('path').join(__dirname,'../fixtures/ticket-sintetico.png'));
+  await expect(page.locator('#receipt-status')).toHaveText('Procesando ticket…');
   await expect(page.locator('#receipt-lines tr')).toHaveCount(2, {timeout:60000});
   await expect(page.locator('#receipt-total')).toHaveValue('2700');
 });

@@ -72,13 +72,13 @@ function setupReceiptScanner() {
     if (pending) { status.textContent = 'Primero reintentá guardar el ticket pendiente.'; return; }
     busy = true;
     window.receiptProcessing = true;
-    status.textContent = 'Leyendo ticket…';
+    status.textContent = photo ? 'Procesando ticket…' : 'Procesando texto…';
     try {
       let body, headers = {}, ocrWarnings = [];
       if (photo) {
         const file = byId('receipt-photo').files[0];
         if (!file) throw new Error('Elegí una foto del ticket.');
-        const recognized = await browserReceiptOcr(file, byId('receipt-preprocessing').value, message => { status.textContent = message; });
+        const recognized = await browserReceiptOcr(file, byId('receipt-preprocessing').value, () => {});
         ocrWarnings = recognized.warnings || [];
         body = new FormData(); body.append('image', recognized.image, 'ticket.jpg'); body.append('text',recognized.text);
       } else {
