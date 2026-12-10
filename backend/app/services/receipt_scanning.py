@@ -177,10 +177,18 @@ def parse_receipt(text):
         line = re.sub(r'\(\s*(?:21[.,]00|10[.,]50|27[.,]00|0[.,]00)\s*%?\s*\)', '', line)
         quantity = 1.0
         qty = re.match(r'^(\d+(?:[.,]\d+)?)\s*[xX×]\s*', line)
+        values = list(re.finditer(amount, line))
+        if not qty and len(values) >= 2:
+            # Some retail receipts print unit price × quantity × line total.
+            # Look for the quantity only between the first and final amounts,
+            # so product names such as "SET X 3" are not mistaken for a count.
+            middle = line[values[0].end():values[-1].start()]
+            qty = re.search(r'(?<!\w)[xX×]\s*(\d+(?:[.,]\d+)?)\s*(?![\d.,])', middle)
         if qty:
             quantity = float(qty[1].replace(',', '.'))
-            line = line[qty.end():].strip()
-        values = list(re.finditer(amount, line))
+            if qty.start() == 0:
+                line = line[qty.end():].strip()
+                values = list(re.finditer(amount, line))
         if qty and quantity > 0 and len(values) == 1 and money(values[0][1]) and not meaningful_name(line[:values[0].start()]):
             pending_quantity_price = (quantity, money(values[0][1]))
             continue

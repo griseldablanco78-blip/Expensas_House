@@ -40,6 +40,22 @@ class Workflows(unittest.TestCase):
         self.assertFalse(any('tor al' in item['description'].lower() for item in draft['items']))
         self.assertTrue(any('TOTAL final' in warning for warning in draft['warnings']))
 
+    def test_retail_receipt_quantity_between_unit_price_and_line_total(self):
+        text = ('Pro Trade Group\n'
+                'PISTOLA BURBUJERO AUTOMATICA VARIOS COLORES\n'
+                '21567 -11.100,00 x4 44.400,00\n'
+                'CABLE USB AITECH CARGA RAPIDA 20W MICRO 1M\n'
+                '20626 -2.300,00 x2 4.600,00\n'
+                'TOTAL: $ 163.200,00')
+        draft = parse_receipt(text)
+        self.assertEqual(draft['total'], 163200)
+        self.assertEqual(draft['items'][0]['quantity'], 4)
+        self.assertEqual(draft['items'][0]['unit_price'], 11100)
+        self.assertEqual(draft['items'][0]['line_total'], 44400)
+        self.assertEqual(draft['items'][1]['quantity'], 2)
+        self.assertEqual(draft['items'][1]['unit_price'], 2300)
+        self.assertEqual(draft['items'][1]['line_total'], 4600)
+
     def test_receipt_mobile_separate_price_quantity_and_description(self):
         for block in ('2749,00\n2,00 X', '2,00 X\n2749,00'):
             with self.subTest(block=block):
