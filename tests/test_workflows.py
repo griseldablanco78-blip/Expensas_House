@@ -56,6 +56,13 @@ class Workflows(unittest.TestCase):
         self.assertEqual(draft['items'][1]['unit_price'], 2300)
         self.assertEqual(draft['items'][1]['line_total'], 4600)
 
+    def test_vercel_production_domain_is_allowed_alongside_public_url(self):
+        with patch.dict('os.environ', {
+                'EXPENSA_PUBLIC_URL': 'https://expensas-house-griselda-blanco.vercel.app',
+                'VERCEL_PROJECT_PRODUCTION_URL': 'expensas-house.vercel.app'}, clear=False):
+            response = TestClient(app, base_url='https://expensas-house.vercel.app').get('/')
+        self.assertNotEqual(response.status_code, 400)
+
     def test_receipt_mobile_separate_price_quantity_and_description(self):
         for block in ('2749,00\n2,00 X', '2,00 X\n2749,00'):
             with self.subTest(block=block):
